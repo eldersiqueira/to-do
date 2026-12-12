@@ -42,17 +42,19 @@
 
       <!-- Right: Profile & Theme Toggle -->
       <div class="d-flex align-items-center gap-3">
-        <div class="d-flex align-items-center gap-2 text-end">
-          <div class="d-none d-sm-block">
-            <div class="profile-name">Elder</div>
-            <div class="profile-status d-flex align-items-center justify-content-end gap-1">
-              <span class="status-dot" aria-hidden="true"></span>
-              <span>Ativo na plataforma</span>
+        <div id="header-profile-wrap" class="d-flex align-items-center gap-2 text-end d-none">
+          <button id="open-profile-btn" type="button" class="profile-avatar-btn" aria-label="Abrir perfil do usuário">
+            <div class="d-none d-sm-block">
+              <div id="header-user-name" class="profile-name">Usuário</div>
+              <div class="profile-status d-flex align-items-center justify-content-end gap-1">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span>Ativo na plataforma</span>
+              </div>
             </div>
-          </div>
-          <div class="profile-avatar d-flex align-items-center justify-content-center" aria-label="Avatar de Elder">
-            EL
-          </div>
+            <div id="header-user-avatar" class="profile-avatar d-flex align-items-center justify-content-center">
+              US
+            </div>
+          </button>
         </div>
 
         <button
@@ -71,6 +73,315 @@
   <!-- Main Content -->
   <main class="flex-grow-1">
     <div class="container app-container py-4 py-md-5">
+
+      <!-- VIEW: Login -->
+      <section id="view-login" class="auth-wrapper d-none" aria-labelledby="login-title">
+        <div class="text-center mb-4">
+          <div class="hero-pill d-inline-flex align-items-center gap-2">
+            <span class="hero-pill-dot" aria-hidden="true"></span>
+            <span>Organização diária</span>
+          </div>
+        </div>
+        <div class="auth-card">
+          <h1 id="login-title" class="auth-title">Bem-vindo de volta!</h1>
+          <p class="auth-subtitle">Acesse sua conta para continuar organizando suas tarefas.</p>
+
+          <form id="login-form" novalidate>
+            <div class="mb-3">
+              <label for="login-email" class="auth-label">E-mail</label>
+              <div class="auth-input-group">
+                <i class="bi bi-envelope auth-input-icon" aria-hidden="true"></i>
+                <input id="login-email" type="email" class="form-control auth-input" placeholder="Digite seu e-mail" required autocomplete="email">
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <label for="login-password" class="auth-label mb-0">Senha</label>
+                <button id="go-recovery-btn" type="button" class="auth-link">Esqueci minha senha</button>
+              </div>
+              <div class="auth-input-group">
+                <i class="bi bi-lock auth-input-icon" aria-hidden="true"></i>
+                <input id="login-password" type="password" class="form-control auth-input" placeholder="Digite sua senha" required autocomplete="current-password">
+                <button type="button" class="password-toggle-btn" data-target="login-password" aria-label="Mostrar ou ocultar senha">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+            </div>
+
+            <div id="login-alert" class="auth-alert d-none" role="alert"></div>
+
+            <button id="login-submit-btn" type="submit" class="btn btn-cta w-100 mt-3">Entrar</button>
+          </form>
+
+          <div class="auth-divider"><span>ou</span></div>
+
+          <button id="google-login-btn" type="button" class="btn btn-google w-100 d-flex align-items-center justify-content-center gap-2">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+              <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
+              <path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 13.5s.6 4.5 1.6 6.5l3.7-2.9z"/>
+              <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.9C3.5 21.4 7.4 24 12 24z"/>
+            </svg>
+            <span>Continuar com Google</span>
+          </button>
+
+          <p class="text-center mt-4 mb-0" style="font-size: 0.875rem; color: var(--text-muted);">
+            Não possui uma conta?
+            <button id="go-register-btn" type="button" class="auth-link">Criar conta</button>
+          </p>
+        </div>
+      </section>
+
+      <!-- VIEW: Register -->
+      <section id="view-register" class="auth-wrapper d-none" aria-labelledby="register-title">
+        <div class="text-center mb-4">
+          <div class="hero-pill d-inline-flex align-items-center gap-2">
+            <span class="hero-pill-dot" aria-hidden="true"></span>
+            <span>Organização diária</span>
+          </div>
+        </div>
+        <div class="auth-card">
+          <h1 id="register-title" class="auth-title">Crie sua conta</h1>
+          <p class="auth-subtitle">Comece a organizar suas tarefas de maneira simples e eficiente.</p>
+
+          <form id="register-form" novalidate>
+            <div class="mb-3">
+              <label for="register-name" class="auth-label">Nome completo</label>
+              <div class="auth-input-group">
+                <i class="bi bi-person auth-input-icon" aria-hidden="true"></i>
+                <input id="register-name" type="text" class="form-control auth-input" placeholder="Digite seu nome" required autocomplete="name">
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="register-email" class="auth-label">E-mail</label>
+              <div class="auth-input-group">
+                <i class="bi bi-envelope auth-input-icon" aria-hidden="true"></i>
+                <input id="register-email" type="email" class="form-control auth-input" placeholder="Digite seu e-mail" required autocomplete="email">
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="register-password" class="auth-label">Senha</label>
+              <div class="auth-input-group">
+                <i class="bi bi-lock auth-input-icon" aria-hidden="true"></i>
+                <input id="register-password" type="password" class="form-control auth-input" placeholder="Crie uma senha (mín. 6 caracteres)" required autocomplete="new-password">
+                <button type="button" class="password-toggle-btn" data-target="register-password" aria-label="Mostrar ou ocultar senha">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="register-confirm" class="auth-label">Confirmar senha</label>
+              <div class="auth-input-group">
+                <i class="bi bi-lock auth-input-icon" aria-hidden="true"></i>
+                <input id="register-confirm" type="password" class="form-control auth-input" placeholder="Confirme sua senha" required autocomplete="new-password">
+                <button type="button" class="password-toggle-btn" data-target="register-confirm" aria-label="Mostrar ou ocultar senha">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+            </div>
+
+            <div id="register-alert" class="auth-alert d-none" role="alert"></div>
+
+            <button id="register-submit-btn" type="submit" class="btn btn-cta w-100 mt-3">Criar conta</button>
+          </form>
+
+          <div class="auth-divider"><span>ou</span></div>
+
+          <button id="google-register-btn" type="button" class="btn btn-google w-100 d-flex align-items-center justify-content-center gap-2">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+              <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
+              <path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 13.5s.6 4.5 1.6 6.5l3.7-2.9z"/>
+              <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.9C3.5 21.4 7.4 24 12 24z"/>
+            </svg>
+            <span>Continuar com Google</span>
+          </button>
+
+          <p class="text-center mt-4 mb-0" style="font-size: 0.875rem; color: var(--text-muted);">
+            Já possui uma conta?
+            <button id="go-login-btn" type="button" class="auth-link">Fazer login</button>
+          </p>
+        </div>
+      </section>
+
+      <!-- VIEW: Consent & Privacy -->
+      <section id="view-consent" class="auth-wrapper auth-wrapper-wide d-none" aria-labelledby="consent-title">
+        <div class="auth-card">
+          <h1 id="consent-title" class="auth-title">Privacidade e utilização dos seus dados</h1>
+          <p class="auth-subtitle">Para utilizar o To-Do, precisamos da sua autorização para tratar os dados necessários ao funcionamento da aplicação.</p>
+
+          <div class="consent-box mb-3">
+            <p class="mb-2"><strong>Dados coletados e finalidade:</strong></p>
+            <ul class="mb-2 ps-3">
+              <li><strong>Dados de identificação:</strong> nome e foto de perfil (quando fornecida pelo provedor) para personalização da sua conta.</li>
+              <li><strong>Endereço de e-mail:</strong> utilizado para autenticação, verificação de conta e recuperação de acesso.</li>
+              <li><strong>Informações de autenticação e tarefas:</strong> UID e suas tarefas são armazenados com segurança no Google Firebase (Authentication e Cloud Firestore).</li>
+              <li><strong>Proteção das informações:</strong> seus dados são isolados por UID e protegidos por regras de segurança no servidor.</li>
+            </ul>
+            <p class="mb-0">Ao continuar, você concorda com nossa <strong>Política de Privacidade (v1.0)</strong> e <strong>Termos de Uso (v1.0)</strong>.</p>
+          </div>
+
+          <div class="form-check mb-3">
+            <input id="consent-checkbox" class="form-check-input" type="checkbox">
+            <label for="consent-checkbox" class="form-check-label" style="font-size: 0.875rem;">
+              Li e concordo com a Política de Privacidade e autorizo o tratamento dos meus dados conforme as finalidades informadas.
+            </label>
+          </div>
+
+          <div id="consent-alert" class="auth-alert d-none" role="alert"></div>
+
+          <div class="d-flex flex-column flex-sm-row gap-2 mt-3">
+            <button id="consent-accept-btn" type="button" class="btn btn-cta flex-grow-1" disabled>Concordar e continuar</button>
+            <button id="consent-decline-btn" type="button" class="btn btn-google">Cancelar e sair</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: Verify Email -->
+      <section id="view-verify-email" class="auth-wrapper auth-wrapper-wide d-none" aria-labelledby="verify-title">
+        <div class="auth-card text-center">
+          <div class="empty-state-icon mx-auto mb-3 d-flex align-items-center justify-content-center">
+            <i class="bi bi-envelope-check"></i>
+          </div>
+          <h1 id="verify-title" class="auth-title">Confirme seu e-mail</h1>
+          <p class="auth-subtitle mb-2">
+            Seu cadastro foi feito com sucesso, muito obrigado por fazer parte dessa jornada.
+          </p>
+          <p class="mb-3" style="font-size: 0.9rem; color: var(--text-muted);">
+            Enviamos um e-mail de confirmação para <strong id="verify-email-address"></strong>.
+            Verifique sua caixa de entrada e, caso não encontre a mensagem, confira também a pasta de spam ou lixo eletrônico.
+          </p>
+
+          <div id="verify-alert" class="auth-alert d-none text-start" role="alert"></div>
+
+          <div class="d-flex flex-column gap-2 mt-3">
+            <button id="verify-check-btn" type="button" class="btn btn-cta w-100">Já confirmei meu e-mail</button>
+            <button id="verify-resend-btn" type="button" class="btn btn-google w-100">Reenviar e-mail de confirmação</button>
+            <button id="verify-logout-btn" type="button" class="auth-link mt-2">Sair</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: Recovery & Email Change -->
+      <section id="view-recovery" class="auth-wrapper d-none" aria-labelledby="recovery-title">
+        <div class="auth-card">
+          <h1 id="recovery-title" class="auth-title">Recuperar senha</h1>
+          <p class="auth-subtitle">Informe seu e-mail para receber as instruções de redefinição de senha.</p>
+
+          <form id="recovery-form" novalidate>
+            <div class="mb-3">
+              <label for="recovery-email" class="auth-label">E-mail cadastrado</label>
+              <div class="auth-input-group">
+                <i class="bi bi-envelope auth-input-icon" aria-hidden="true"></i>
+                <input id="recovery-email" type="email" class="form-control auth-input" placeholder="Digite seu e-mail" required>
+              </div>
+            </div>
+
+            <div id="recovery-alert" class="auth-alert d-none" role="alert"></div>
+
+            <button id="recovery-submit-btn" type="submit" class="btn btn-cta w-100 mt-3">Enviar instruções</button>
+          </form>
+
+          <div class="auth-divider"><span>Precisa alterar seu e-mail?</span></div>
+          <p class="mb-2" style="font-size: 0.85rem; color: var(--text-muted);">
+            Por segurança, a alteração de e-mail exige que você esteja autenticado e confirme o novo endereço.
+          </p>
+          <button id="recovery-open-profile-btn" type="button" class="btn btn-google w-100 mb-3">
+            Gerenciar e-mail no Perfil
+          </button>
+
+          <div class="text-center">
+            <button id="recovery-back-login-btn" type="button" class="auth-link">Voltar para login</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: Auth Error -->
+      <section id="view-auth-error" class="auth-wrapper d-none" aria-labelledby="auth-error-title">
+        <div class="auth-card text-center">
+          <div class="empty-state-icon mx-auto mb-3 d-flex align-items-center justify-content-center" style="color: var(--danger);">
+            <i class="bi bi-shield-exclamation"></i>
+          </div>
+          <h1 id="auth-error-title" class="auth-title">Não foi possível acessar sua conta</h1>
+          <p class="auth-subtitle">
+            Não conseguimos concluir sua solicitação. Verifique suas informações e tente novamente.
+          </p>
+          <div class="d-flex flex-column gap-2">
+            <button id="error-retry-btn" type="button" class="btn btn-cta w-100">Tentar novamente</button>
+            <button id="error-login-btn" type="button" class="btn btn-google w-100">Voltar para login</button>
+            <button id="error-recovery-btn" type="button" class="auth-link mt-2">Recuperar senha</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: User Profile -->
+      <section id="view-profile" class="auth-wrapper auth-wrapper-wide d-none" aria-labelledby="profile-title">
+        <div class="auth-card">
+          <div class="d-flex align-items-center justify-content-between mb-4">
+            <h1 id="profile-title" class="auth-title mb-0">Perfil do Usuário</h1>
+            <button id="profile-back-app-btn" type="button" class="auth-link">Voltar às tarefas</button>
+          </div>
+
+          <div class="d-flex align-items-center gap-3 pb-3 mb-3" style="border-bottom: 1px solid var(--border-subtle);">
+            <div id="profile-large-avatar" class="profile-large-avatar">US</div>
+            <div class="min-w-0">
+              <div id="profile-display-name" class="fw-bold fs-5 text-truncate">Usuário</div>
+              <div id="profile-display-email" class="text-truncate" style="font-size: 0.875rem; color: var(--text-muted);">email@exemplo.com</div>
+              <div class="d-flex flex-wrap gap-2 mt-1 font-mono" style="font-size: 0.75rem; color: var(--text-muted);">
+                <span id="profile-provider-badge">Provedor: E-mail</span>
+                <span>•</span>
+                <span id="profile-verified-badge">E-mail verificado</span>
+                <span>•</span>
+                <span id="profile-created-badge">Criada em: -</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="profile-alert" class="auth-alert d-none mb-3" role="alert"></div>
+
+          <!-- Edit Name -->
+          <form id="profile-name-form" class="mb-4" novalidate>
+            <label for="profile-name-input" class="auth-label">Editar nome</label>
+            <div class="d-flex gap-2">
+              <input id="profile-name-input" type="text" class="form-control auth-input ps-3" placeholder="Seu nome completo" required>
+              <button id="profile-name-save-btn" type="submit" class="btn btn-cta flex-shrink-0">Salvar</button>
+            </div>
+          </form>
+
+          <!-- Change Email -->
+          <form id="profile-email-form" class="mb-4" novalidate>
+            <label class="auth-label">Alterar e-mail</label>
+            <div class="d-flex flex-column gap-2">
+              <input id="profile-new-email" type="email" class="form-control auth-input ps-3" placeholder="Novo endereço de e-mail" required>
+              <input id="profile-email-current-pass" type="password" class="form-control auth-input ps-3" placeholder="Senha atual (para reautenticação)">
+              <button id="profile-email-save-btn" type="submit" class="btn btn-google">Enviar confirmação para novo e-mail</button>
+            </div>
+          </form>
+
+          <!-- Change Password (only for password provider) -->
+          <form id="profile-password-form" class="mb-4" novalidate>
+            <label class="auth-label">Alterar senha</label>
+            <div class="d-flex flex-column gap-2">
+              <input id="profile-current-password" type="password" class="form-control auth-input ps-3" placeholder="Senha atual" required>
+              <input id="profile-new-password" type="password" class="form-control auth-input ps-3" placeholder="Nova senha (mín. 6 caracteres)" required>
+              <button id="profile-password-save-btn" type="submit" class="btn btn-google">Atualizar senha</button>
+            </div>
+          </form>
+
+          <div class="pt-3" style="border-top: 1px solid var(--border-subtle);">
+            <button id="profile-logout-btn" type="button" class="btn btn-google w-100" style="color: var(--danger); border-color: var(--danger);">
+              Sair da aplicação
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: Main To-Do App (Protected) -->
+      <div id="view-app" class="d-none">
       <!-- Hero Section -->
       <section class="hero-section mb-4 mb-md-5" aria-labelledby="hero-title">
         <div class="hero-pill d-inline-flex align-items-center gap-2 mb-3">
@@ -158,6 +469,7 @@
           </button>
         </div>
       </section>
+      </div>
     </div>
   </main>
 

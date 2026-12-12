@@ -3,17 +3,32 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // This rule allows anyone with your Firestore database reference to view, edit,
-    // and delete all data in your Firestore database. It is useful for getting
-    // started, but it is configured to expire after 30 days because it
-    // leaves your app open to attackers. At that time, all client
-    // requests to your Firestore database will be denied.
-    //
-    // Make sure to write security rules for your app before that time, or else
-    // all client requests to your Firestore database will be denied until you Update
-    // your rules
+    // Bloqueia qualquer acesso por padrão
     match /{document=**} {
-      allow read, write: if request.time < timestamp.date(2027, 1, 11);
+      allow read, write: if false;
+    }
+
+    // Perfil do usuário e registro de consentimento
+    match /users/{userId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+
+      allow create: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.consentAccepted == true;
+
+      allow update: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.consentAccepted == resource.data.consentAccepted
+        && request.resource.data.consentVersion == resource.data.consentVersion
+        && request.resource.data.consentDate == resource.data.consentDate
+        && request.resource.data.createdAt == resource.data.createdAt;
+
+      // Tarefas isoladas por UID
+      match /tasks/{taskId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
     }
   }
 }

@@ -8,22 +8,63 @@ import {
   deleteDoc,
   query,
   orderBy,
-  writeBatch
+  writeBatch,
+  serverTimestamp
 } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js';
 import { db } from './firebase-config.js';
 
-const TASKS_COLLECTION = 'tasks';
-const SETTINGS_COLLECTION = 'settings';
-const PREFERENCES_DOC = 'preferences';
+const USERS_COLLECTION = 'users';
+const TASKS_SUBCOLLECTION = 'tasks';
 
-const LEGACY_STORAGE_KEYS = {
-  TASKS: 'elder_todo_tasks',
-  THEME: 'elder_todo_theme'
-};
+function userDocRef(uid) {
+  return doc(db, USERS_COLLECTION, uid);
+}
 
-export async function fetchTasks() {
-  const tasksRef = collection(db, TASKS_COLLECTION);
-  const q = query(tasksRef, orderBy('createdAtTimestamp', 'desc'));
+function userTasksCollectionRef(uid) {
+  return collection(db, USERS_COLLECTION, uid, TASKS_SUBCOLLECTION);
+}
+
+function userTaskDocRef(uid, taskId) {
+  return doc(db, USERS_COLLECTION, uid, TASKS_SUBCOLLECTION, taskId);
+}
+
+// User Profile & Consent
+export async function getUserProfile(uid) {
+  const snap = await getDoc(userDocRef(uid));
+  return snap.exists() ? snap.data() : null;
+}
+
+export async function createUserProfile(uid, { name, email, photoURL = null, provider = 'password', theme = 'light' }) {
+  await setDoc(userDocRef(uid), {
+    uid,
+    name: name || '',
+    email: email || '',
+    photoURL: photoURL || null,
+    provider,
+    consentAccepted: true,
+    consentVersion: '1.0',
+    privacyPolicyVersion: '1.0',
+    consentDate: serverTimestamp(),
+    theme,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp()
+  });
+}
+
+export async function updateUserProfile(uid, updates) {
+  const allowed = {};
+  if (typeof updates.name === 'string') allowed.name = updates.name;
+  if (typeof updates.email === 'string') allowed.email = updates.email;
+  if (updates.photoURL !== undefined) allowed.photoURL = updates.photoURL;
+  if (updates.theme === 'light' || updates.theme === 'dark') allowed.theme = updates.theme;
+  allowed.updatedAt = serverTimestamp();
+
+  await updateDoc(userDocRef(uid), allowed);
+}
+
+// Tasks (isolated per UID under users/{uid}/tasks)
+export async function fetchTasks(uid) {
+  const q = query(userTasksCollectionRef(uid), orderBy('createdAtTimestamp', 'desc'));
   const snapshot = await getDocs(q);
   return snapshot.docs.map((docSnap) => ({
     id: docSnap.id,
@@ -31,9 +72,8 @@ export async function fetchTasks() {
   }));
 }
 
-export async function createTask(task) {
-  const taskRef = doc(db, TASKS_COLLECTION, task.id);
-  await setDoc(taskRef, {
+export async function createTask(uid, task) {
+  await setDoc(userTaskDocRef(uid, task.id), {
     id: task.id,
     title: task.title,
     completed: Boolean(task.completed),
@@ -42,103 +82,19 @@ export async function createTask(task) {
   });
 }
 
-export async function updateTask(id, updates) {
-  const taskRef = doc(db, TASKS_COLLECTION, id);
-  await updateDoc(taskRef, updates);
+export async function updateTask(uid, taskId, updates) {
+  await updateDoc(userTaskDocRef(uid, taskId), updates);
 }
 
-export async function removeTask(id) {
-  const taskRef = doc(db, TASKS_COLLECTION, id);
-  await deleteDoc(taskRef);
+export async function removeTask(uid, taskId) {
+  await deleteDoc(userTaskDocRef(uid, taskId));
 }
 
-export async function removeCompletedTasks(ids) {
+export async function removeCompletedTasks(uid, ids) {
   if (!Array.isArray(ids) || ids.length === 0) return;
   const batch = writeBatch(db);
   ids.forEach((id) => {
-    batch.delete(doc(db, TASKS_COLLECTION, id));
+    batch.delete(userTaskDocRef(uid, id));
   });
   await batch.commit();
-}
-
-export async function fetchTheme() {
-  const prefRef = doc(db, SETTINGS_COLLECTION, PREFERENCES_DOC);
-  const snap = await getDoc(prefRef);
-  if (snap.exists()) {
-    const data = snap.data();
-    if (data.theme === 'dark' || data.theme === 'light') {
-      return data.theme;
-    }
-  }
-  return null;
-}
-
-export async function saveThemePreference(theme) {
-  const prefRef = doc(db, SETTINGS_COLLECTION, PREFERENCES_DOC);
-  await setDoc(prefRef, { theme }, { merge: true });
-}
-
-/**
- * Migra dados existentes do localStorage para o Cloud Firestore de forma idempotente.
- * Não remove os dados do localStorage após a transferência.
- */
-export async function migrateLocalStorageData() {
-  let rawTasks = null;
-  let savedTheme = null;
-
-  try {
-    rawTasks = localStorage.getItem(LEGACY_STORAGE_KEYS.TASKS);
-    savedTheme = localStorage.getItem(LEGACY_STORAGE_KEYS.THEME);
-  } catch (err) {
-    console.warn('Não foi possível acessar o localStorage para migração:', err);
-    return { migratedTasks: 0, migratedTheme: false };
-  }
-
-  let parsedTasks = [];
-  if (rawTasks) {
-    try {
-      const parsed = JSON.parse(rawTasks);
-      if (Array.isArray(parsed)) {
-        parsedTasks = parsed.filter(
-          (item) => item && typeof item.id === 'string' && typeof item.title === 'string'
-        );
-      }
-    } catch (err) {
-      console.warn('Dados inválidos de tarefas no localStorage:', err);
-    }
-  }
-
-  const hasValidTheme = savedTheme === 'dark' || savedTheme === 'light';
-  if (parsedTasks.length === 0 && !hasValidTheme) {
-    return { migratedTasks: 0, migratedTheme: false };
-  }
-
-  let migratedTasks = 0;
-  for (let i = 0; i < parsedTasks.length; i += 1) {
-    const task = parsedTasks[i];
-    const taskRef = doc(db, TASKS_COLLECTION, task.id);
-    const existing = await getDoc(taskRef);
-    if (!existing.exists()) {
-      await setDoc(taskRef, {
-        id: task.id,
-        title: task.title,
-        completed: Boolean(task.completed),
-        createdAt: task.createdAt || '',
-        createdAtTimestamp: task.createdAtTimestamp ?? Date.now() - i
-      });
-      migratedTasks += 1;
-    }
-  }
-
-  let migratedTheme = false;
-  if (hasValidTheme) {
-    const prefRef = doc(db, SETTINGS_COLLECTION, PREFERENCES_DOC);
-    const existingPref = await getDoc(prefRef);
-    if (!existingPref.exists()) {
-      await setDoc(prefRef, { theme: savedTheme }, { merge: true });
-      migratedTheme = true;
-    }
-  }
-
-  return { migratedTasks, migratedTheme };
 }
